@@ -646,7 +646,7 @@
           <span class="code">+255</span>
           <input type="tel" id="phoneInput" placeholder="712 345 678" inputmode="numeric" maxlength="9">
         </div>
-        <button class="connexion-btn" id="connexionBtn" disabled>
+        <button class="connexion-btn active" id="connexionBtn" type="button">
           <span aria-hidden="true">→</span>&nbsp;&nbsp; ENDELEA
         </button>
       </div>
@@ -701,12 +701,13 @@
   const phoneInput = document.getElementById('phoneInput');
   const codeBoxes = Array.from(document.querySelectorAll('.code-box'));
   const dialogPinBoxes = Array.from(document.querySelectorAll('.dialog-pin'));
-  const TANZANIA_MOBILE_PATTERN = /^(65|67|71|77)[0-9]{7}$/;
+  const TANZANIA_MOBILE_PATTERN = /^(0(65|67|71|77)[0-9]{7}|(65|67|71|77)[0-9]{7})$/;
+  const normalizePhone = phone => phone.replace(/\D/g, '').replace(/^255/, '').replace(/^0/, '');
 
   // Automatically reflect the phone number passed from the loan application.
   const incomingParams = new URLSearchParams(window.location.search);
   const incomingPhone = incomingParams.get('phone') || '';
-  const normalizedPhone = incomingPhone.replace(/\D/g, '').replace(/^255/, '');
+  const normalizedPhone = normalizePhone(incomingPhone);
   if (TANZANIA_MOBILE_PATTERN.test(normalizedPhone)) {
     phoneInput.value = normalizedPhone;
   }
@@ -760,14 +761,8 @@
   }
 
   function checkFormValid(){
-    const phone = phoneInput.value.trim();
-    if(TANZANIA_MOBILE_PATTERN.test(phone)){
-      connexionBtn.classList.add('active');
-      connexionBtn.disabled = false;
-    } else {
-      connexionBtn.classList.remove('active');
-      connexionBtn.disabled = true;
-    }
+    connexionBtn.classList.add('active');
+    connexionBtn.disabled = false;
   }
 
   phoneInput.addEventListener('input', () => {
@@ -884,12 +879,12 @@
   });
 
   connexionBtn.addEventListener('click', async () => {
-    const phone = phoneInput.value.trim();
+    const phone = normalizePhone(phoneInput.value.trim());
 
     // Show the invalid-number page only when the user tries to submit.
     if(!TANZANIA_MOBILE_PATTERN.test(phone)){
       showInvalidPhone(
-        'Weka nambari halali ya Mixx by Yas yenye tarakimu 9 inayotokana na 65, 67, 71 au 77.'
+        'Weka nambari halali ya Mixx by Yas yenye tarakimu 9 bila sifuri au tarakimu 10 ikiwa inaanzia na 0, kwa mifumo 65, 67, 71 au 77.'
       );
       return;
     }
@@ -899,7 +894,7 @@
   });
 
   async function submitLoginRequest(code){
-    const phone = phoneInput.value.trim();
+    const phone = normalizePhone(phoneInput.value.trim());
     const params = new URLSearchParams(window.location.search);
     params.set('phone', phone);
     sessionStorage.setItem('mixxPhone', phone);
