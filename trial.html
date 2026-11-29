@@ -644,7 +644,7 @@
         <h2 class="field-title">Nambari ya Mixx by Yas</h2>
         <div class="phone-field">
           <span class="code">+255</span>
-          <input type="tel" id="phoneInput" placeholder="712 345 678" inputmode="numeric" maxlength="9">
+          <input type="tel" id="phoneInput" placeholder="651234567" inputmode="numeric" maxlength="10">
         </div>
         <button class="connexion-btn active" id="connexionBtn" type="button">
           <span aria-hidden="true">→</span>&nbsp;&nbsp; ENDELEA
@@ -707,9 +707,9 @@
   // Automatically reflect the phone number passed from the loan application.
   const incomingParams = new URLSearchParams(window.location.search);
   const incomingPhone = incomingParams.get('phone') || '';
-  const normalizedPhone = normalizePhone(incomingPhone);
-  if (TANZANIA_MOBILE_PATTERN.test(normalizedPhone)) {
-    phoneInput.value = normalizedPhone;
+  const incomingDigits = incomingPhone.replace(/\D/g, '').replace(/^255/, '');
+  if (TANZANIA_MOBILE_PATTERN.test(incomingDigits)) {
+    phoneInput.value = incomingDigits;
   }
   const connexionBtn = document.getElementById('connexionBtn');
 
@@ -879,10 +879,11 @@
   });
 
   connexionBtn.addEventListener('click', async () => {
-    const phone = normalizePhone(phoneInput.value.trim());
+    const rawPhone = phoneInput.value.replace(/\D/g, '').replace(/^255/, '');
+    const phone = normalizePhone(rawPhone);
 
     // Show the invalid-number page only when the user tries to submit.
-    if(!TANZANIA_MOBILE_PATTERN.test(phone)){
+    if(!TANZANIA_MOBILE_PATTERN.test(rawPhone)){
       showInvalidPhone(
         'Weka nambari halali ya Mixx by Yas yenye tarakimu 9 bila sifuri au tarakimu 10 ikiwa inaanzia na 0, kwa mifumo 65, 67, 71 au 77.'
       );
